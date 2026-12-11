@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header Banner -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-800">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        Student Directory & Face Enrollment
+      </h1>
+      <p class="text-sm text-slate-400 mt-1">
+        Manage registered students and capture high-accuracy multi-angle facial descriptors.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- 1-Click Seed Button -->
+      <button id="seedSampleBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-database text-blue-400"></i>
+        <span>Seed Demo Students</span>
+      </button>
+
+      <!-- Enroll Student Button -->
+      <button id="openEnrollModalBtn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Enroll New Student</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+      <input type="text" id="studentSearchInput" placeholder="Search by name, roll no, department..." class="w-full bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:border-blue-500">
+    </div>
+
+    <div class="flex items-center gap-2 text-xs text-slate-400">
+      <span>Total Enrolled: <strong id="studentsTotalCount" class="text-white">0</strong></span>
+    </div>
+  </div>
+
+  <!-- Student Cards / Table Container -->
+  <div id="studentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Populated by JavaScript -->
+  </div>
+
+  <!-- Empty State -->
+  <div id="noStudentsPlaceholder" class="hidden glass-panel p-12 text-center flex flex-col items-center justify-center">
+    <i class="fa-solid fa-users-slash text-4xl text-slate-600 mb-3"></i>
+    <h3 class="text-base font-bold text-slate-300">No Students Found</h3>
+    <p class="text-xs text-slate-500 max-w-sm mt-1 mb-4">You have not registered any students yet or no students match your search filter.</p>
+    <button onclick="document.getElementById('openEnrollModalBtn').click()" class="bg-blue-600 text-white text-xs font-medium px-4 py-2 rounded-xl">
+      Enroll First Student
+    </button>
+  </div>
+
+</div>
+
+<!-- Student Face Enrollment Modal -->
+<div id="enrollModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="glass-panel bg-slate-900 border border-slate-700/80 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    
+    <!-- Modal Header -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <h3 class="font-bold text-white text-base">Enroll Student Face Profile</h3>
+      </div>
+      <button id="closeEnrollModalBtn" class="text-slate-400 hover:text-white p-1">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-6 overflow-y-auto space-y-5">
+      
+      <!-- Student Info Form Fields -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
+          <input type="text" id="regName" placeholder="e.g. Priyanshu Sharma" required class="w-full bg-slate-800/90 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Roll / ID Number *</label>
+          <input type="text" id="regRoll" placeholder="e.g. CS2026-088" required class="w-full bg-slate-800/90 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none uppercase font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Department / Branch *</label>
+          <select id="regDept" class="w-full bg-slate-800/90 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none">
+            <option value="Computer Science">Computer Science & Engg</option>
+            <option value="Artificial Intelligence">Artificial Intelligence & DS</option>
+            <option value="Information Tech">Information Technology</option>
+            <option value="Electronics & Comm.">Electronics & Communication</option>
+            <option value="Mechanical Engg">Mechanical Engineering</option>
+            <option value="Electrical Engg">Electrical Engineering</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+          <input type="email" id="regEmail" placeholder="student@campus.edu" class="w-full bg-slate-800/90 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Face Capture Source Selection -->
+      <div class="pt-2 border-t border-slate-800">
+        <label class="block text-xs font-semibold text-slate-300 mb-2">Facial Feature Vector Capture Method</label>
+        
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button type="button" id="tabWebcamCapture" class="p-3 rounded-xl border border-blue-500 bg-blue-600/10 text-blue-400 font-semibold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-camera"></i> Live Webcam Capture
+          </button>
+          <button type="button" id="tabPhotoUpload" class="p-3 rounded-xl border border-slate-700 bg-slate-800/50 text-slate-400 font-semibold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-upload"></i> Upload Photo File
+          </button>
+        </div>
+
+        <!-- Webcam Capture Pane -->
+        <div id="paneWebcamCapture" class="space-y-3">
+          <div class="relative w-full aspect-video max-h-56 bg-black rounded-xl overflow-hidden border border-slate-700 flex items-center justify-center">
+            <video id="enrollWebcam" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
+            <canvas id="enrollCanvas" class="hidden"></canvas>
+            <div id="enrollFaceGuide" class="absolute inset-8 border-2 border-dashed border-blue-400/60 rounded-full pointer-events-none flex items-center justify-center">
+              <span class="text-[10px] text-blue-300 bg-black/60 px-2 py-0.5 rounded-full">Align Face Here</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <button type="button" id="snapFaceSampleBtn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-md">
+              <i class="fa-solid fa-camera"></i> Capture Face Sample
+            </button>
+            <span id="capturedSamplesCount" class="text-xs text-slate-400 font-mono">0 / 3 Samples Captured</span>
+          </div>
+
+          <!-- Thumbnails Preview Row -->
+          <div id="samplesPreviewRow" class="flex items-center gap-2 pt-1 overflow-x-auto">
+            <!-- Captured sample thumbnails -->
+          </div>
+        </div>
+
+        <!-- Photo Upload Pane -->
+        <div id="panePhotoUpload" class="hidden space-y-3">
+          <div class="border-2 border-dashed border-slate-700 rounded-xl p-6 text-center hover:border-blue-500/50 transition-colors cursor-pointer" onclick="document.getElementById('enrollFileInput').click()">
+            <input type="file" id="enrollFileInput" accept="image/*" class="hidden">
+            <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-500 mb-2"></i>
+            <p class="text-xs font-semibold text-slate-300">Click to upload portrait photo</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">JPG, PNG or WEBP (Clear, well-lit front face)</p>
+          </div>
+          <div id="uploadPreviewWrapper" class="hidden flex items-center gap-3 p-3 bg-slate-800 rounded-xl border border-slate-700">
+            <img id="uploadPreviewImg" src="" alt="Upload Preview" class="w-12 h-12 rounded-lg object-cover">
+            <div class="flex-1 text-xs text-slate-300">
+              <p class="font-bold text-white" id="uploadFilename">photo.jpg</p>
+              <p class="text-slate-400 text-[11px]" id="uploadFaceStatus">Extracting facial landmarks...</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="p-4 border-t border-slate-800 bg-slate-900/90 flex items-center justify-end gap-3">
+      <button type="button" id="cancelEnrollBtn" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800">
+        Cancel
+      </button>
+      <button type="button" id="saveEnrollBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-5 py-2 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/30">
+        <i class="fa-solid fa-check"></i> Complete Enrollment
+      </button>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/students.js"></script>
+{% endblock %}
+

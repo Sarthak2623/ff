@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+  <!-- Header Banner -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-800">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        System Settings & Configuration
+      </h1>
+      <p class="text-sm text-slate-400 mt-1">
+        Customize attendance policies, face match thresholds, and audio preferences.
+      </p>
+    </div>
+  </div>
+
+  <!-- Settings Form -->
+  <form id="settingsForm" class="space-y-6">
+
+    <!-- Card 1: Attendance Rules -->
+    <div class="glass-panel p-6 space-y-4">
+      <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <i class="fa-solid fa-clock text-blue-400 text-lg"></i>
+        <h3 class="font-bold text-white text-base">Attendance Rules & Thresholds</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">
+            Late Arrival Cutoff Time (24-Hour Format)
+          </label>
+          <input type="time" id="settingLateThreshold" value="{{ settings.get('late_threshold', '09:30') }}" class="w-full bg-slate-800 border border-slate-700 text-sm text-white rounded-xl px-3.5 py-2.5 focus:border-blue-500 focus:outline-none">
+          <p class="text-[11px] text-slate-400 mt-1">
+            Students scanning after this cutoff will automatically be flagged as <span class="text-amber-400 font-semibold">Late</span>.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">
+            Re-Punch Cooldown (Minutes)
+          </label>
+          <input type="number" min="0" max="720" id="settingCooldown" value="{{ settings.get('cooldown_minutes', '10') }}" class="w-full bg-slate-800 border border-slate-700 text-sm text-white rounded-xl px-3.5 py-2.5 focus:border-blue-500 focus:outline-none">
+          <p class="text-[11px] text-slate-400 mt-1">
+            Prevents duplicate punches if the student stands in front of the camera continuously.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: AI Face Recognition Tuning -->
+    <div class="glass-panel p-6 space-y-4">
+      <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <i class="fa-solid fa-brain text-purple-400 text-lg"></i>
+        <h3 class="font-bold text-white text-base">AI Face Recognition Engine Tuning</h3>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-slate-300">
+            Euclidean Distance Match Threshold
+          </label>
+          <span id="thresholdValueLabel" class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+            {{ settings.get('face_match_threshold', '0.52') }}
+          </span>
+        </div>
+
+        <input type="range" min="0.40" max="0.65" step="0.01" id="settingThresholdSlider" value="{{ settings.get('face_match_threshold', '0.52') }}" class="w-full accent-blue-500">
+        
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span>0.40 (Stricter, lowest false positives)</span>
+          <span>0.52 (Recommended)</span>
+          <span>0.65 (More tolerant, easier match)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Institution & Audio -->
+    <div class="glass-panel p-6 space-y-4">
+      <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+        <i class="fa-solid fa-building-columns text-emerald-400 text-lg"></i>
+        <h3 class="font-bold text-white text-base">Institution & Audio Preferences</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">
+            Institution / University Name
+          </label>
+          <input type="text" id="settingInstitution" value="{{ settings.get('institution_name', 'Smart Vision University') }}" class="w-full bg-slate-800 border border-slate-700 text-sm text-white rounded-xl px-3.5 py-2.5 focus:border-blue-500 focus:outline-none">
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 bg-slate-800/60 rounded-xl border border-slate-700">
+          <div>
+            <h4 class="text-xs font-semibold text-white">Audio & Voice Confirmation</h4>
+            <p class="text-[11px] text-slate-400">Play pleasant chime and speak student name</p>
+          </div>
+          <input type="checkbox" id="settingAudioEnabled" {% if settings.get('audio_enabled', 'true') == 'true' %}checked{% endif %} class="w-5 h-5 accent-blue-600 rounded">
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <button type="submit" id="saveSettingsBtn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-6 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>Save Settings</span>
+      </button>
+    </div>
+
+  </form>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const slider = document.getElementById('settingThresholdSlider');
+  const label = document.getElementById('thresholdValueLabel');
+  if (slider && label) {
+    slider.addEventListener('input', (e) => {
+      label.textContent = parseFloat(e.target.value).toFixed(2);
+    });
+  }
+
+  const form = document.getElementById('settingsForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const late_threshold = document.getElementById('settingLateThreshold').value;
+      const cooldown_minutes = parseInt(document.getElementById('settingCooldown').value) || 10;
+      const face_match_threshold = parseFloat(slider.value);
+      const institution_name = document.getElementById('settingInstitution').value.trim();
+      const audio_enabled = document.getElementById('settingAudioEnabled').checked;
+
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            late_threshold,
+            cooldown_minutes,
+            face_match_threshold,
+            institution_name,
+            audio_enabled
+          })
+        });
+
+        const data = await res.json();
+        showToast("Settings saved successfully!", "success");
+      } catch (err) {
+        showToast("Failed to save settings.", "error");
+      }
+    });
+  }
+</script>
+{% endblock %}
+

@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header Banner -->
+  <div
+    class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-800">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          AI Live Attendance Kiosk
+        </h1>
+        <span
+          class="px-3 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Real-Time Recognition Active
+        </span>
+      </div>
+      <p class="text-sm text-slate-400 mt-1">
+        Position your face in front of the camera. The system will automatically detect, recognize, and log attendance.
+      </p>
+    </div>
+
+    <!-- Quick Actions / Camera Select -->
+    <div class="flex flex-wrap items-center gap-3">
+      <select id="cameraSelect"
+        class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        <option value="">Detecting Cameras...</option>
+      </select>
+
+      <button id="toggleCameraBtn"
+        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-4 py-2 rounded-xl flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all">
+        <i class="fa-solid fa-video"></i>
+        <span>Restart Camera</span>
+      </button>
+
+      <!-- 1-Click Simulation for Instant Testing -->
+      <button id="testSimulateBtn"
+        class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all"
+        title="Simulate face detection for demonstration">
+        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+        <span>Demo Punch</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Active Subject Session Selector Toolbar -->
+  <div
+    class="glass-panel p-3.5 bg-gradient-to-r from-slate-900 via-blue-950/40 to-slate-900 border border-blue-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center">
+        <i class="fa-solid fa-book-bookmark text-base"></i>
+      </div>
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Subject Lecture</span>
+        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+          Marking Attendance For: <span id="currentSubjectTag"
+            class="text-blue-400 font-extrabold underline decoration-blue-500 underline-offset-4">DBMS</span>
+        </h3>
+      </div>
+    </div>
+
+    <!-- 3 Subject Switcher Buttons -->
+    <div class="flex flex-wrap items-center gap-2" id="kioskSubjectSelector">
+      <button type="button" data-subject="DBMS"
+        class="subject-toggle-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-md shadow-blue-500/25">
+        <i class="fa-solid fa-database mr-1"></i> DBMS
+      </button>
+      <button type="button" data-subject="Computer Network"
+        class="subject-toggle-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 hover:text-white border border-slate-700 transition-all">
+        <i class="fa-solid fa-network-wired mr-1"></i> Computer Network
+      </button>
+      <button type="button" data-subject="Data Structure"
+        class="subject-toggle-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 hover:text-white border border-slate-700 transition-all">
+        <i class="fa-solid fa-diagram-project mr-1"></i> Data Structure
+      </button>
+    </div>
+  </div>
+
+  <!-- Class Start & End Time Schedule Toolbar (Front Page Setting) -->
+  <div class="glass-panel p-4 bg-slate-900/90 border border-slate-700/80 rounded-2xl shadow-lg space-y-3">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+
+      <!-- Title & Subject indicator -->
+      <div class="flex items-center gap-3">
+        <div
+          class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div>
+          <h2 class="text-xs font-extrabold text-white tracking-wide uppercase flex items-center gap-2">
+            <span>Lecture Timing Window</span>
+            <span
+              class="text-blue-400 font-bold px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 lowercase text-[11px]"
+              id="timingSubjectPill">dbms</span>
+          </h2>
+          <p class="text-[11px] text-slate-400">Set start & end time for accepting face recognition scans</p>
+        </div>
+      </div>
+
+      <!-- Live Window Status Badge -->
+      <div class="flex items-center gap-2">
+        <span id="windowStatusBadge"
+          class="px-3 py-1 text-xs font-bold rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-2 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="windowStatusText">WINDOW ACTIVE (09:00 - 18:00)</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Time Inputs & Preset Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Direct Inputs -->
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Start Time -->
+        <div class="flex items-center gap-1.5">
+          <label for="classStartTime" class="text-xs font-semibold text-slate-300">
+            <i class="fa-regular fa-clock text-blue-400 mr-1"></i>Start Time:
+          </label>
+          <input type="time" id="classStartTime" value="09:00"
+            class="bg-slate-950 border border-slate-700 text-slate-100 font-mono text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <span class="text-slate-500 font-bold text-xs">to</span>
+
+        <!-- End Time -->
+        <div class="flex items-center gap-1.5">
+          <label for="classEndTime" class="text-xs font-semibold text-slate-300">
+            <i class="fa-solid fa-hourglass-end text-red-400 mr-1"></i>End Time:
+          </label>
+          <input type="time" id="classEndTime" value="18:00"
+            class="bg-slate-950 border border-slate-700 text-slate-100 font-mono text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <!-- Late Grace Cutoff -->
+        <div class="flex items-center gap-1.5 pl-1">
+          <label for="classGraceSelect" class="text-xs font-semibold text-slate-300"
+            title="Minutes after Start Time before marked as Late">
+            Grace:
+          </label>
+          <select id="classGraceSelect"
+            class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15" selected>15 min (Normal)</option>
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </div>
+
+        <!-- Enforce Toggle Checkbox -->
+        <label
+          class="inline-flex items-center gap-2 cursor-pointer bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 hover:border-slate-700 select-none transition-colors">
+          <input type="checkbox" id="classEnforceToggle" checked
+            class="w-3.5 h-3.5 text-blue-600 rounded bg-slate-900 border-slate-600 focus:ring-blue-500">
+          <span class="text-xs font-medium text-slate-200" id="classEnforceLabel">Enforce Restriction</span>
+        </label>
+      </div>
+
+      <!-- Presets & Save Action -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] text-slate-500 font-medium hidden sm:inline">Presets:</span>
+        <button type="button" id="presetCurrentHourBtn"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs px-2.5 py-1 rounded-lg transition-all"
+          title="Set to current hour + 1 hr">
+          ⚡ Now +1h
+        </button>
+        <button type="button" id="presetPlus30mBtn"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs px-2.5 py-1 rounded-lg transition-all"
+          title="Add 30 minutes from now">
+          ⏱️ +30m
+        </button>
+        <button type="button" id="presetAllDayBtn"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs px-2.5 py-1 rounded-lg transition-all"
+          title="Allow scans all day (00:00 - 23:59)">
+          🔓 24 Hours
+        </button>
+        <button type="button" id="saveTimingBtn"
+          class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-md shadow-blue-600/30 flex items-center gap-1.5 transition-all">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Save Timing</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Dynamic Hint Line -->
+    <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+      <span id="timingDescriptionText">
+        <i class="fa-solid fa-circle-info text-blue-400 mr-1"></i>
+        Attendance permitted between <strong class="text-white" id="hintStartTime">09:00</strong> and <strong
+          class="text-white" id="hintEndTime">18:00</strong>. Scans within <strong class="text-white" id="hintGrace">15
+          mins</strong> are marked Present, later are marked Late.
+      </span>
+      <span class="text-slate-500 hidden md:inline">Auto-saves to database</span>
+    </div>
+  </div>
+
+  <!-- Main Kiosk Layout: Camera Left, Live Activity Right -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Camera Viewport (8 Columns) -->
+    <div class="lg:col-span-8 flex flex-col gap-4">
+
+      <div class="kiosk-container relative">
+
+        <!-- Video Feed & Canvas Overlay -->
+        <div class="video-wrapper relative">
+          <video id="webcam" autoplay muted playsinline></video>
+          <canvas id="overlay-canvas"></canvas>
+
+          <!-- Animated Laser Line Sweep -->
+          <div id="scannerLaser" class="scanner-laser"></div>
+
+          <!-- Futuristic HUD Targeting Reticle -->
+          <div id="targetingBox" class="targeting-box pulse-target">
+            <!-- Corner Brackets -->
+            <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-blue-500 rounded-tl-lg"></div>
+            <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-blue-500 rounded-tr-lg"></div>
+            <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-blue-500 rounded-bl-lg"></div>
+            <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-blue-500 rounded-br-lg"></div>
+          </div>
+
+          <!-- Model Loading / Camera Starting Overlay -->
+          <div id="cameraLoadingOverlay"
+            class="absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+            <div id="loadingIconBox"
+              class="w-16 h-16 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-4 animate-pulse">
+              <i class="fa-solid fa-camera text-2xl"></i>
+            </div>
+            <h3 id="loadingStatusText" class="text-lg font-bold text-white mb-2">
+              Starting Camera Feed...
+            </h3>
+            <p id="loadingSubText" class="text-xs text-slate-400 max-w-sm mb-4">
+              Please click "Allow" if your browser prompts for camera access.
+            </p>
+            <div id="progressWrapper" class="w-64 h-2 bg-slate-800 rounded-full overflow-hidden mb-4">
+              <div id="loadingProgressBar"
+                class="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-300"
+                style="width: 45%"></div>
+            </div>
+            <div id="cameraActionButtons" class="flex flex-col items-center gap-2">
+              <button type="button" id="forceStartCameraBtn" onclick="setupCamera()"
+                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 flex items-center gap-2">
+                <i class="fa-solid fa-video"></i> Start Camera Now
+              </button>
+              <p class="text-[11px] text-slate-500 mt-1">If prompted, click <strong>Allow</strong> in your browser
+                address bar</p>
+            </div>
+          </div>
+
+          <!-- Bottom Camera HUD Bar -->
+          <div class="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
+            <div
+              class="bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="aiStatusLabel">AI Scanner Running (30 FPS)</span>
+            </div>
+
+            <div
+              class="bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-users-viewfinder text-blue-400"></i>
+              <span id="enrolledStudentsCountLabel">0 Students Loaded</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Live Recognition Alert / Confirmation Banner -->
+      <div id="attendanceSuccessBanner"
+        class="hidden success-flash-banner bg-gradient-to-r from-emerald-950/90 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center gap-4">
+          <img id="bannerStudentPhoto" src="/static/uploads/default_avatar.jpg" alt="Student"
+            class="w-14 h-14 rounded-xl object-cover border-2 border-emerald-400 shadow-md">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="px-2 py-0.5 text-xs font-bold bg-emerald-500 text-slate-950 rounded-md uppercase tracking-wider"
+                id="bannerStatusBadge">
+                PRESENT
+              </span>
+              <span
+                class="px-2 py-0.5 text-xs font-bold bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-md"
+                id="bannerSubjectBadge">
+                DBMS
+              </span>
+              <span class="text-xs text-slate-400 font-mono" id="bannerTimestamp">09:14:22 AM</span>
+              <span class="text-xs text-emerald-400 font-mono ml-auto" id="bannerConfidence">97% Match</span>
+            </div>
+            <h3 class="text-lg font-bold text-white truncate mt-0.5" id="bannerStudentName">Aarav Sharma</h3>
+            <p class="text-xs text-slate-300" id="bannerStudentMeta">Roll: CS2026-001 | Computer Science</p>
+          </div>
+          <div class="text-emerald-400 text-3xl pr-2">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Window Restriction Alert Banner (When scan is outside Class Start/End Time) -->
+      <div id="attendanceRestrictionBanner"
+        class="hidden bg-gradient-to-r from-rose-950/90 via-slate-900 to-amber-950/60 border border-rose-500/40 rounded-2xl p-4 shadow-xl animate-bounce-short">
+        <div class="flex items-center gap-4">
+          <div
+            class="w-14 h-14 rounded-xl bg-rose-500/20 border-2 border-rose-500/40 text-rose-400 flex items-center justify-center text-2xl">
+            <i class="fa-solid fa-clock-ban"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 text-xs font-bold bg-rose-500 text-white rounded-md uppercase tracking-wider"
+                id="restrictTypeBadge">
+                CLASS CLOSED
+              </span>
+              <span class="px-2 py-0.5 text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 rounded-md"
+                id="restrictSubjectBadge">
+                DBMS
+              </span>
+              <span class="text-xs text-rose-400 font-mono" id="restrictTimestamp">14:05:12</span>
+            </div>
+            <h3 class="text-base font-bold text-white truncate mt-0.5" id="restrictTitle">
+              Attendance Window Outside Schedule
+            </h3>
+            <p class="text-xs text-rose-200/90" id="restrictMessage">
+              Class has not started yet or has already ended. Scans are currently disabled.
+            </p>
+          </div>
+          <div class="text-rose-400 text-3xl pr-2">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live Attendance Punch Stream (4 Columns) -->
+    <div class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Stream Card -->
+      <div class="glass-panel p-5 flex flex-col h-full max-h-[640px]">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-amber-400 text-base"></i>
+            <h2 class="font-bold text-white text-base">Live Attendance Stream</h2>
+          </div>
+          <span id="streamCountBadge"
+            class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
+            0 Today
+          </span>
+        </div>
+
+        <!-- Scrollable List of Today's Punches -->
+        <div id="recentPunchesList" class="flex-1 overflow-y-auto space-y-3 py-3 pr-1">
+          <!-- Empty State Placeholder -->
+          <div id="emptyPunchesPlaceholder"
+            class="flex flex-col items-center justify-center text-center py-12 text-slate-500">
+            <i class="fa-solid fa-face-smile text-3xl mb-2 text-slate-600"></i>
+            <p class="text-sm font-medium text-slate-400">Waiting for first scan...</p>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs">Look directly into the camera or use the Demo Punch button
+              to test.</p>
+          </div>
+        </div>
+
+        <!-- Quick Summary Footer -->
+        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span>Late Cutoff: <strong class="text-slate-200">{{ settings.get('late_threshold', '09:30')
+              }}</strong></span>
+          <a href="/records" class="text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1">
+            View All Logs <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/face_kiosk.js"></script>
+{% endblock %}

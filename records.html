@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header Banner -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 p-5 rounded-2xl border border-slate-800">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        Attendance Records & Reports
+      </h1>
+      <p class="text-sm text-slate-400 mt-1">
+        Comprehensive historical log of all face recognition scans with instant search and CSV export.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Clear ALL Attendance Button -->
+      <button id="clearAllAttendanceBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-lg shadow-rose-600/30 transition-all" title="Wipe all historical attendance records and reset to 0">
+        <i class="fa-solid fa-trash-can"></i>
+        <span>Clear All Attendance Logs</span>
+      </button>
+
+      <!-- Clear Today's Attendance Button -->
+      <button id="clearTodayAttendanceBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all" title="Clear today's records only">
+        <i class="fa-solid fa-calendar-xmark text-amber-400"></i>
+        <span>Clear Today Only</span>
+      </button>
+
+      <!-- Manual Attendance Marker Button -->
+      <button id="openManualMarkBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-pen-to-square text-blue-400"></i>
+        <span>Manual Entry</span>
+      </button>
+
+      <!-- CSV Export Button -->
+      <button id="exportCsvBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition-all">
+        <i class="fa-solid fa-file-csv"></i>
+        <span>Export CSV</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Row -->
+  <div class="glass-panel p-4 flex flex-wrap items-center justify-between gap-4">
+    
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Date Picker -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Date</label>
+        <input type="date" id="filterDate" class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500">
+      </div>
+
+      <!-- Subject Filter -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Subject</label>
+        <select id="filterSubject" class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 font-semibold">
+          <option value="">All Subjects</option>
+          <option value="DBMS">DBMS</option>
+          <option value="Computer Network">Computer Network</option>
+          <option value="Data Structure">Data Structure</option>
+        </select>
+      </div>
+
+      <!-- Department Filter -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Department</label>
+        <select id="filterDept" class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500">
+          <option value="">All Departments</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Artificial Intelligence">Artificial Intelligence</option>
+          <option value="Information Tech">Information Technology</option>
+          <option value="Electronics & Comm.">Electronics & Comm.</option>
+        </select>
+      </div>
+
+      <!-- Roll No Search -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Search Student / Roll No</label>
+        <div class="relative">
+          <input type="text" id="filterRoll" placeholder="e.g. CSE2025..." class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:border-blue-500 w-44">
+          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action -->
+    <div class="flex items-center gap-2 self-end">
+      <button id="resetFiltersBtn" class="text-xs text-slate-400 hover:text-white px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
+        Reset Filters
+      </button>
+      <span class="text-xs text-slate-400 ml-2">Total Records: <strong id="recordsCountLabel" class="text-white">0</strong></span>
+    </div>
+
+  </div>
+
+  <!-- Records Table -->
+  <div class="glass-panel overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-300">
+        <thead class="bg-slate-900/90 text-slate-400 uppercase font-mono text-[11px] border-b border-slate-800">
+          <tr>
+            <th class="py-3.5 px-4"># ID</th>
+            <th class="py-3.5 px-4">Student</th>
+            <th class="py-3.5 px-4">Roll Number</th>
+            <th class="py-3.5 px-4">Subject</th>
+            <th class="py-3.5 px-4">Department</th>
+            <th class="py-3.5 px-4">Date</th>
+            <th class="py-3.5 px-4">Time</th>
+            <th class="py-3.5 px-4">Status</th>
+            <th class="py-3.5 px-4">Confidence</th>
+            <th class="py-3.5 px-4">Source</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody" class="divide-y divide-slate-800/60 font-sans">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty Table Placeholder -->
+    <div id="noRecordsPlaceholder" class="hidden p-12 text-center flex flex-col items-center justify-center">
+      <i class="fa-solid fa-clipboard-question text-4xl text-slate-600 mb-2"></i>
+      <h3 class="text-sm font-bold text-slate-300">No Attendance Records Found</h3>
+      <p class="text-xs text-slate-500 mt-1">Try selecting a different date or clear your search filters.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Manual Attendance Entry Modal -->
+<div id="manualMarkModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="glass-panel bg-slate-900 border border-slate-700/80 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="font-bold text-white text-base">Manual Attendance Entry</h3>
+      <button id="closeManualMarkBtn" class="text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <form id="manualMarkForm" class="p-6 space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Select Student Roll No *</label>
+        <select id="manualRollSelect" required class="w-full bg-slate-800 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none">
+          <option value="">Loading students...</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Subject Lecture *</label>
+        <select id="manualSubject" required class="w-full bg-slate-800 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none font-semibold">
+          <option value="DBMS">DBMS</option>
+          <option value="Computer Network">Computer Network</option>
+          <option value="Data Structure">Data Structure</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Date</label>
+          <input type="date" id="manualDate" class="w-full bg-slate-800 border border-slate-700 text-xs text-white rounded-xl px-3 py-2 focus:border-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Time</label>
+          <input type="time" id="manualTime" class="w-full bg-slate-800 border border-slate-700 text-xs text-white rounded-xl px-3 py-2 focus:border-blue-500 focus:outline-none">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Attendance Status</label>
+        <select id="manualStatus" class="w-full bg-slate-800 border border-slate-700 text-xs text-white rounded-xl px-3 py-2.5 focus:border-blue-500 focus:outline-none">
+          <option value="Present">Present (On-Time)</option>
+          <option value="Late">Late Arrival</option>
+        </select>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-3">
+        <button type="button" id="cancelManualBtn" class="px-4 py-2 text-xs text-slate-400 hover:text-white">Cancel</button>
+        <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+          Record Attendance
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/records.js"></script>
+{% endblock %}
+
